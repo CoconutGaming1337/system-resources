@@ -1,0 +1,12 @@
+[Unit]
+Description=System Resource Monitor Daemon
+After=network.target
+
+[Service]
+Type=simple
+ExecStart=/usr/local/bin/sysmonitord /etc/sysmonitord/config.conf
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,88 @@
+#include <iostream>
+#include <csignal>
+#include <atomic>
+#include <thread>
+#include <chrono>
+#include <sstream>
+#include <iomanip>
+
+#include "config.h"
+#include "collector.h"
+#include "logger.h"
+
+static std::string fmt(double val, int precision = 1) {
+    std::ostringstream oss;
+    oss << std::fixed << std::setprecision(precision) << val;
+    return oss.str();
+}
+
+static std::atomic<bool> running{true};
+
+void signal_handler(int signum) {
+    if (signum == SIGTERM || signum == SIGINT) {
+        running = false;
+    }
+}
+
+int main(int argc, char* argv[]) {
+    std::string config_path = "/etc/sysmonitord/config.conf";
+    if (argc > 1) {
+        config_path = argv[1];
+    }
+
+    Config config;
+    if (!config.load(config_path)) {
+        std::cerr << "Failed to load config: " << config_path << std::endl;
+        return 1;
+    }
+
+    Logger logger(config.log_path);
+    if (!logger.open()) {
+        std::cerr << "Failed to open log file: " << config.log_path << std::endl;
+        return 1;
+    }
+
+    std::signal(SIGTERM, signal_handler);
+    std::signal(SIGINT, signal_handler);
+
+    logger.log("sysmonitord started");
+    logger.log("Config loaded: interval=" + std::to_string(config.interval_seconds)
+               + "s, cpu_threshold=" + fmt(config.cpu_threshold)
+               + "%, mem_threshold=" + fmt(config.mem_threshold) + "%");
+
+    Collector collector;
+
+    std::thread collector_thread([&]() {
+        while (running) {
+            SystemStats stats = collector.collect();
+
+            std::string msg = "CPU: " + fmt(stats.cpu_usage_percent) + "% | "
+                            + "MEM: " + fmt(stats.mem_usage_percent) + "% ("
+                            + std::to_string(stats.mem_used_mb) + "/"
+                            + std::to_string(stats.mem_total_mb) + " MB)";
+            logger.log(msg);
+
+            if (stats.cpu_usage_percent > config.cpu_threshold) {
+                logger.log("[WARNING] CPU usage above threshold: "
+                           + fmt(stats.cpu_usage_percent) + "% > "
+                           + fmt(config.cpu_threshold) + "%");
+            }
+            if (stats.mem_usage_percent > config.mem_threshold) {
+                logger.log("[WARNING] Memory usage above threshold: "
+                           + fmt(stats.mem_usage_percent) + "% > "
+                           + fmt(config.mem_threshold) + "%");
+            }
+
+            for (int i = 0; i < config.interval_seconds && running; ++i) {
+                std::this_thread::sleep_for(std::chrono::seconds(1));
+            }
+        }
+    });
+
+    collector_thread.join();
+
+    logger.log("sysmonitord stopped");
+    logger.close();
+
+    return 0;
+}
