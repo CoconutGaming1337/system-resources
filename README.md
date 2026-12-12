@@ -18,10 +18,11 @@ sudo apt install -y g++ make
 
 ## Installation
 
-### 1. Repository klonen
+### 1. Projektordner entpacken und oeffnen
+
+Den Projektordner entpacken (oder kopieren) und in das Verzeichnis wechseln:
 
 ```bash
-git clone https://github.com/CoconutGaming1337/system-resources.git
 cd system-resources
 ```
 
