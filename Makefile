@@ -5,7 +5,7 @@ SRC = src/main.cpp
 
 all: $(TARGET)
 
-$(TARGET): $(SRC) src/config.h src/collector.h src/logger.h
+$(TARGET): $(SRC) src/config.h src/collector.h src/logger.h src/temperature.h
 	$(CXX) $(CXXFLAGS) -o $(TARGET) $(SRC)
 
 clean:

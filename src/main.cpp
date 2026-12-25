@@ -9,6 +9,7 @@
 #include "config.h"
 #include "collector.h"
 #include "logger.h"
+#include "temperature.h"
 
 // Hilfsfunktion: Zahl mit einer Nachkommastelle als String
 static std::string fmt(double val, int precision = 1) {
@@ -55,7 +56,8 @@ int main(int argc, char* argv[]) {
     logger.log("sysmonitord started");
     logger.log("Config loaded: interval=" + std::to_string(config.interval_seconds)
                + "s, cpu_threshold=" + fmt(config.cpu_threshold)
-               + "%, mem_threshold=" + fmt(config.mem_threshold) + "%");
+               + "%, mem_threshold=" + fmt(config.mem_threshold) + "%"
+               + ", temp_sensor=" + (config.temp_sensor_enabled ? "on" : "off"));
 
     Collector collector;
 
@@ -88,7 +90,34 @@ int main(int argc, char* argv[]) {
         }
     });
 
+    // Optionaler Temperatursensor-Thread
+    std::thread temp_thread;
+    if (config.temp_sensor_enabled) {
+        logger.log("Temperature sensor enabled: range=" + fmt(config.temp_min)
+                   + "-" + fmt(config.temp_max) + " C, threshold=" + fmt(config.temp_threshold) + " C");
+
+        temp_thread = std::thread([&]() {
+            TemperatureSensor sensor(config.temp_min, config.temp_max);
+            while (running) {
+                double temp = sensor.read();
+                logger.log("TEMP: " + fmt(temp) + " C");
+
+                if (temp > config.temp_threshold) {
+                    logger.log("[WARNING] Temperature above threshold: "
+                               + fmt(temp) + " C > " + fmt(config.temp_threshold) + " C");
+                }
+
+                for (int i = 0; i < config.interval_seconds && running; ++i) {
+                    std::this_thread::sleep_for(std::chrono::seconds(1));
+                }
+            }
+        });
+    }
+
     collector_thread.join();
+    if (temp_thread.joinable()) {
+        temp_thread.join();
+    }
 
     logger.log("sysmonitord stopped");
     logger.close();

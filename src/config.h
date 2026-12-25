@@ -12,6 +12,12 @@ struct Config {
     double mem_threshold = 90.0;    // Ab wann RAM-Warnung (Prozent)
     std::string log_path = "/var/log/sysmonitord.log";
 
+    // Simulierter Temperatursensor (optional)
+    bool temp_sensor_enabled = false;
+    double temp_min = 20.0;         // Minimale simulierte Temperatur (Grad Celsius)
+    double temp_max = 45.0;         // Maximale simulierte Temperatur (Grad Celsius)
+    double temp_threshold = 40.0;   // Ab wann Temperatur-Warnung (Grad Celsius)
+
     // Config einlesen aus Datei
     bool load(const std::string& path) {
         std::ifstream file(path);
@@ -46,6 +52,14 @@ struct Config {
                 mem_threshold = std::stod(value);
             } else if (key == "log_path") {
                 log_path = value;
+            } else if (key == "temp_sensor_enabled") {
+                temp_sensor_enabled = (value == "true" || value == "1");
+            } else if (key == "temp_min") {
+                temp_min = std::stod(value);
+            } else if (key == "temp_max") {
+                temp_max = std::stod(value);
+            } else if (key == "temp_threshold") {
+                temp_threshold = std::stod(value);
             }
         }
 
