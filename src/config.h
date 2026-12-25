@@ -7,16 +7,17 @@
 #include <algorithm>
 
 struct Config {
-    int interval_seconds = 5;       // Wie oft gemessen wird (Sekunden)
-    double cpu_threshold = 80.0;    // Ab wann CPU-Warnung (Prozent)
-    double mem_threshold = 90.0;    // Ab wann RAM-Warnung (Prozent)
+    // Fallback Werte, falls keine Config-Datei vorhanden ist
+    int interval_seconds = 5;
+    double cpu_threshold = 80.0;
+    double mem_threshold = 90.0;
     std::string log_path = "/var/log/sysmonitord.log";
 
-    // Simulierter Temperatursensor (optional)
+    // Simulierter Temperatursensor Fallback Werte
     bool temp_sensor_enabled = false;
-    double temp_min = 20.0;         // Minimale simulierte Temperatur (Grad Celsius)
-    double temp_max = 45.0;         // Maximale simulierte Temperatur (Grad Celsius)
-    double temp_threshold = 40.0;   // Ab wann Temperatur-Warnung (Grad Celsius)
+    double temp_min = 20.0;         
+    double temp_max = 45.0;
+    double temp_threshold = 40.0;
 
     // Config einlesen aus Datei
     bool load(const std::string& path) {
@@ -32,7 +33,7 @@ struct Config {
                 continue;
             }
 
-            // Key und Value trennen
+            // Key/Values trennen, einsetzen
             auto pos = line.find('=');
             if (pos == std::string::npos) {
                 continue;
@@ -43,7 +44,6 @@ struct Config {
             key.erase(key.find_last_not_of(" \t") + 1);
             value.erase(0, value.find_first_not_of(" \t"));
 
-            // Wert zuweisen
             if (key == "interval") {
                 interval_seconds = std::stoi(value);
             } else if (key == "cpu_threshold") {

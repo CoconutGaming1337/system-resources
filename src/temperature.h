@@ -13,7 +13,7 @@ public:
         : gen_(std::random_device{}()),
           dist_(min_temp, max_temp) {}
 
-    // Zufaellige Temperatur im konfigurierten Bereich erzeugen
+    // Zufaellige Temperatur im gewaehlten Bereich erzeugen
     double read() {
         double val = dist_(gen_);
         return static_cast<int>(val * 10) / 10.0;

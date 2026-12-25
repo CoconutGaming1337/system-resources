@@ -11,17 +11,17 @@
 #include "logger.h"
 #include "temperature.h"
 
-// Hilfsfunktion: Zahl mit einer Nachkommastelle als String
+// Zahl mit einer Nachkommastelle als String
 static std::string fmt(double val, int precision = 1) {
     std::ostringstream oss;
     oss << std::fixed << std::setprecision(precision) << val;
     return oss.str();
 }
 
-// Flag, das anzeigt ob der Daemon laufen soll (atomic = thread-sicher)
+// Flag, das anzeigt ob der Daemon laufen soll (thread sicher)
 static std::atomic<bool> running{true};
 
-// Wird aufgerufen wenn SIGTERM oder SIGINT empfangen wird
+// SIGTERM/SIGINT
 void signal_handler(int signum) {
     if (signum == SIGTERM || signum == SIGINT) {
         running = false;
@@ -29,7 +29,7 @@ void signal_handler(int signum) {
 }
 
 int main(int argc, char* argv[]) {
-    // Standard-Pfad zur Konfigurationsdatei, kann per Argument ueberschrieben werden
+    // Pfad zur Config
     std::string config_path = "/etc/sysmonitord/config.conf";
     if (argc > 1) {
         config_path = argv[1];
@@ -49,7 +49,7 @@ int main(int argc, char* argv[]) {
         return 1;
     }
 
-    // Signal-Handler fuer kontrolliertes Beenden registrieren
+    // Signal-Handler fuer Beenden
     std::signal(SIGTERM, signal_handler);
     std::signal(SIGINT, signal_handler);
 
@@ -90,7 +90,7 @@ int main(int argc, char* argv[]) {
         }
     });
 
-    // Optionaler Temperatursensor-Thread
+    // Simulierter Temperatursensor
     std::thread temp_thread;
     if (config.temp_sensor_enabled) {
         logger.log("Temperature sensor enabled: range=" + fmt(config.temp_min)

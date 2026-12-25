@@ -25,16 +25,16 @@ public:
     }
 
 private:
-    // Vorherige Werte (CPU), um die Differenz zu berechnen
+    // Vorherige CPU Werte (um die Differenz zu berechnen)
     long prev_idle_ = 0;
     long prev_total_ = 0;
 
-    // CPU Auslastung
+    // Auslastung
     double read_cpu() {
         std::ifstream file("/proc/stat");
         if (!file.is_open()) return -1.0;
 
-        // CPU-Gesamtwerte
+        // Gesamtwerte
         std::string line;
         std::getline(file, line);
 
@@ -42,7 +42,7 @@ private:
         std::string cpu_label;
         iss >> cpu_label;
 
-        // CPU Zeitwerte
+        // Zeitwerte
         long user, nice, system, idle, iowait, irq, softirq, steal;
         iss >> user >> nice >> system >> idle >> iowait >> irq >> softirq >> steal;
 
@@ -57,12 +57,12 @@ private:
 
         if (total_diff == 0) return 0.0;
 
-        // CPU-Auslastung = Anteil der nicht-idle Zeit
+        // Auslastung = Anteil der nicht idle Zeit
         double usage = 100.0 * (1.0 - static_cast<double>(idle_diff) / total_diff);
         return static_cast<int>(usage * 10) / 10.0;
     }
 
-    // Arbeitsspeicherauslastung
+    // RAM Nutzung
     void read_memory(SystemStats& stats) {
         std::ifstream file("/proc/meminfo");
         if (!file.is_open()) return;

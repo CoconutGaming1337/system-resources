@@ -1,10 +1,8 @@
 # sysmonitord - System Resource Monitor Daemon
-
-Ein Linux-Hintergrunddienst (Daemon), der CPU- und Arbeitsspeicher-Auslastung ueberwacht und in eine Log-Datei schreibt. Bei Ueberschreitung konfigurierbarer Schwellwerte werden Warnungen protokolliert. Optional kann ein simulierter Temperatursensor aktiviert werden, der Zufallswerte erzeugt und bei Schwellwertueberschreitung warnt.
+Daemon, der CPU und RAM Auslastung ueberwacht und in eine Log-Datei schreibt. Bei Ueberschreitung konfigurierbarer Schwellwerte werden Warnungen protokolliert. Es kann auch ein simulierter Temperatursensor aktiviert werden, der Zufallswerte erzeugt und bei Schwellwertueberschreitung warnt.
 
 ## Voraussetzungen
-
-- Ubuntu LTS 64-Bit (getestet auf Ubuntu 22.04/24.04)
+- Ubuntu LTS 64-Bit
 - g++ (C++17-faehig)
 - make
 - systemd
@@ -17,9 +15,7 @@ sudo apt install -y g++ make
 ```
 
 ## Installation
-
 ### 1. Projektordner entpacken und oeffnen
-
 Den Projektordner entpacken (oder kopieren) und in das Verzeichnis wechseln:
 
 ```bash
@@ -27,13 +23,11 @@ cd system-resources
 ```
 
 ### 2. Kompilieren
-
 ```bash
 make
 ```
 
 ### 3. Installieren
-
 ```bash
 sudo make install
 ```
@@ -44,21 +38,19 @@ Dies kopiert:
 - die systemd-Service-Datei nach `/etc/systemd/system/sysmonitord.service`
 
 ### 4. Dienst starten
-
 ```bash
 sudo systemctl enable sysmonitord
 sudo systemctl start sysmonitord
 ```
 
 ### 5. Status pruefen
-
 ```bash
 sudo systemctl status sysmonitord
 ```
 
 ## Konfiguration
-
 Die Konfigurationsdatei liegt unter `/etc/sysmonitord/config.conf`:
+Zum Beispiel:
 
 ```
 # Monitoring-Intervall in Sekunden
@@ -117,28 +109,3 @@ sudo systemctl stop sysmonitord
 sudo systemctl disable sysmonitord
 sudo make uninstall
 ```
-
-## Projektstruktur
-
-```
-├── Makefile                 # Build- und Installationsskript
-├── config/
-│   └── config.conf          # Standard-Konfigurationsdatei
-├── src/
-│   ├── main.cpp             # Hauptprogramm mit Signal-Handling und Thread-Steuerung
-│   ├── collector.h          # Liest CPU/RAM-Daten aus /proc
-│   ├── config.h             # Parst die Konfigurationsdatei
-│   ├── logger.h             # Thread-sicheres Logging mit Zeitstempel
-│   └── temperature.h       # Simulierter Temperatursensor
-└── systemd/
-    └── sysmonitord.service  # systemd-Service-Definition
-```
-
-## Betriebssystemkonzepte
-
-| Konzept | Umsetzung |
-|---|---|
-| Prozesse/Threads | Collector-Thread fuer Datensammlung, Temperatursensor-Thread (optional), Main-Thread fuer Steuerung |
-| Hintergrunddienst | systemd-Service (`sysmonitord.service`) |
-| Signalbehandlung | SIGTERM/SIGINT fuer kontrolliertes Beenden |
-| Dateizugriffe | Lesen: Konfigurationsdatei + `/proc/*`. Schreiben: Log-Datei |
